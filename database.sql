@@ -1,0 +1,41 @@
+CREATE DATABASE IF NOT EXISTS inventaris_db CHARACTER SET utf8mb4;
+USE inventaris_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'admin'
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nama_kategori VARCHAR(100) NOT NULL,
+    deskripsi VARCHAR(255) NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    category_id INT NOT NULL,
+    kode_barang VARCHAR(50) NOT NULL UNIQUE,
+    nama_barang VARCHAR(150) NOT NULL,
+    stok INT NOT NULL DEFAULT 0,
+    stok_minimum INT NOT NULL DEFAULT 5,
+    satuan VARCHAR(20) NOT NULL DEFAULT 'pcs',
+    status_ketersediaan VARCHAR(20) NOT NULL DEFAULT 'Tersedia',
+    foto VARCHAR(255) NULL,
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS stock_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    item_id INT NOT NULL,
+    user_id INT NOT NULL,
+    tipe ENUM('MASUK','KELUAR') NOT NULL,
+    jumlah INT NOT NULL,
+    keterangan VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
